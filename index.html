@@ -325,10 +325,25 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
 .q-item{overflow:hidden;position:relative}
 .ripple{position:absolute;border-radius:50%;background:rgba(0,240,255,.22);transform:scale(0);animation:ripple .5s linear;pointer-events:none;width:80px;height:80px;margin-left:-40px;margin-top:-40px}
 @keyframes ripple{to{transform:scale(6);opacity:0}}
-@keyframes card-flash{0%{background:rgba(0,240,255,.15)}100%{background:var(--s1)}}
+@keyframes card-flash{0%{background:rgba(0,240,255,.18)}100%{background:var(--s1)}}
 .q-item.flash{animation:card-flash .45s ease}
 /* Q-META */
 .q-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px}
+/* TEMP TASK FLASH */
+@keyframes temp-flash{0%{background:rgba(0,240,255,.15)}100%{background:var(--s1)}}
+.temp-item.flash{animation:temp-flash .4s ease}
+/* SCREEN TAB FADE */
+@keyframes screen-in{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+.screen.active{animation:screen-in .22s cubic-bezier(.4,0,.2,1) both}
+/* STAT NUMBER POP */
+@keyframes num-pop{0%,100%{transform:scale(1)}45%{transform:scale(1.4);filter:brightness(1.6)}}
+.strip-num.popped{animation:num-pop .38s cubic-bezier(.4,0,.2,1)}
+/* CHROME BANNER FLASH */
+@keyframes banner-flash{0%{background:rgba(255,0,60,.35)}100%{background:var(--mg-d)}}
+.chrome-banner.cflash{animation:banner-flash .45s ease}
+/* TOAST GLOW */
+.toast.show{box-shadow:0 0 24px rgba(0,240,255,.35),0 4px 20px rgba(0,0,0,.5)}
+.toast.bonus.show{box-shadow:0 0 24px rgba(255,229,0,.4),0 4px 20px rgba(0,0,0,.5)}
 /* iPhone full-screen PWA */
 @media(max-width:430px){
   body{padding:0;align-items:flex-start;background:var(--bg)}
@@ -639,28 +654,28 @@ const SUPABASE_URL='https://xwathhnnjtevzludrhxu.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh3YXRoaG5uanRldnpsdWRyaHh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NTg1NDAsImV4cCI6MjExMTMzNDU0MH0.3Kffap5xucvM9yf5gSQfWTcYnHUhW23LQcJLLesAXo4';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const LEVELS=[
-  {name:'NEWBIE',       icon:'🔌',xp:0},
-  {name:'NETRUNNER',    icon:'💻',xp:100},
-  {name:'STREET KID',   icon:'🏙️',xp:250},
-  {name:'TECHIE',       icon:'🔧',xp:450},
-  {name:'SOLO',         icon:'⚔️',xp:700},
-  {name:'FIXER',        icon:'🤝',xp:1000},
-  {name:'NOMAD',        icon:'🛣️',xp:1400},
-  {name:'RIPPER',       icon:'🧬',xp:1900},
-  {name:'CHROME',       icon:'💉',xp:2500},
-  {name:'NETDIVER',     icon:'🌐',xp:3200},
-  {name:'HARDWIRE',     icon:'🛡️',xp:4000},
-  {name:'EDGERUNNER',   icon:'⚡',xp:5000},
-  {name:'GHOST',        icon:'👻',xp:6200},
-  {name:'ORACLE',       icon:'🔮',xp:7600},
-  {name:'PHANTOM',      icon:'👁️',xp:9200},
-  {name:'DARKRUNNER',   icon:'🌑',xp:11000},
-  {name:'REAPER',       icon:'☠️',xp:13000},
-  {name:'WARLOCK',      icon:'🔱',xp:15500},
-  {name:'ASCENDANT',    icon:'🌟',xp:18500},
-  {name:'LEGEND',       icon:'👑',xp:22000},
-  {name:'TRANSCENDENT', icon:'🌌',xp:26000},
-  {name:'MYTHIC',       icon:'⭐',xp:31000},
+  {name:'NEWBIE',       icon:'🔌',xp:0},      // Day 0
+  {name:'NETRUNNER',    icon:'💻',xp:225},     // Day 1
+  {name:'STREET KID',   icon:'🏙️',xp:500},    // Day 2-3
+  {name:'TECHIE',       icon:'🔧',xp:800},     // Day 3-4
+  {name:'SOLO',         icon:'⚔️',xp:1200},    // Day 5-6
+  {name:'FIXER',        icon:'🤝',xp:1700},    // Day 7-8
+  {name:'NOMAD',        icon:'🛣️',xp:2300},    // Day 10-11
+  {name:'RIPPER',       icon:'🧬',xp:3000},    // Day 13-14
+  {name:'CHROME',       icon:'💉',xp:3800},    // Day 17-18
+  {name:'NETDIVER',     icon:'🌐',xp:4700},    // Day 20-21
+  {name:'HARDWIRE',     icon:'🛡️',xp:5700},    // Day 25-26
+  {name:'EDGERUNNER',   icon:'⚡',xp:6800},    // Day 30 ← 절반
+  {name:'GHOST',        icon:'👻',xp:8000},    // Day 35-36
+  {name:'ORACLE',       icon:'🔮',xp:9300},    // Day 41-42
+  {name:'PHANTOM',      icon:'👁️',xp:10700},   // Day 47-48
+  {name:'DARKRUNNER',   icon:'🌑',xp:11800},   // Day 52-53
+  {name:'REAPER',       icon:'☠️',xp:12700},   // Day 56-57
+  {name:'WARLOCK',      icon:'🔱',xp:13500},   // Day 60
+  {name:'ASCENDANT',    icon:'🌟',xp:14000},   // Day 62
+  {name:'LEGEND',       icon:'👑',xp:14300},   // Day 63-64
+  {name:'TRANSCENDENT', icon:'🌌',xp:14600},   // Day 64-65
+  {name:'MYTHIC',       icon:'⭐',xp:14850},   // Day 66 완주
 ];
 const BADGES=[
   {id:'b1',ic:'🌐',nm:'FIRST RUN',   cond:s=>s.totalMissions>=1},
@@ -801,6 +816,15 @@ function renderAll(){
   renderTempTasks();renderCatChips();renderRoutines();renderMe();
 }
 
+function popNum(id,val){
+  const el=document.getElementById(id);if(!el)return;
+  const prev=el.textContent;el.textContent=val;
+  if(String(prev)!==String(val)){
+    el.classList.remove('popped');void el.offsetWidth;
+    el.classList.add('popped');setTimeout(()=>el.classList.remove('popped'),380);
+  }
+}
+
 function renderHeader(){
   const h=new Date().getHours();
   const g=h<6?'NIGHT OPS':h<11?'MORNING CYCLE':h<14?'MIDDAY':h<18?'AFTERNOON':'NIGHT SHIFT';
@@ -860,9 +884,9 @@ function renderGemsAndContracts(){
 
   document.getElementById('gem-done-txt').textContent=`${doneCount}/${aq.length}`;
   document.getElementById('gem-xp-txt').textContent=todayXP;
-  document.getElementById('stat-done').textContent=doneCount;
-  document.getElementById('stat-xp').textContent=todayXP;
-  document.getElementById('stat-streak').textContent=DB.stats.currentStreak;
+  popNum('stat-done',doneCount);
+  popNum('stat-xp',todayXP);
+  popNum('stat-streak',DB.stats.currentStreak);
 
   // Contracts (quest list)
   const list=document.getElementById('q-list');list.innerHTML='';
@@ -886,7 +910,7 @@ function renderTempTasks(){
   const today=dateKey();const tasks=DB.daily[today]?.tempTasks||[];
   const list=document.getElementById('temp-list');list.innerHTML='';
   tasks.forEach(t=>{
-    const div=document.createElement('div');div.className='temp-item'+(t.done?' done':'');
+    const div=document.createElement('div');div.className='temp-item'+(t.done?' done':'');div.dataset.id=t.id;
     div.innerHTML=`<div class="temp-chk" onclick="toggleTemp('${t.id}')">${t.done?'✓':''}</div>
       <div class="temp-name">${t.text}</div>
       <div class="temp-actions">
@@ -1090,7 +1114,14 @@ function submitTemp(){
 
 function toggleTemp(id){
   const today=dateKey();const task=DB.daily[today].tempTasks?.find(t=>t.id===id);
-  if(task){task.done=!task.done;saveDB();renderTempTasks();}
+  if(task){
+    task.done=!task.done;const justDone=task.done;
+    saveDB();renderTempTasks();
+    if(justDone){
+      const freshEl=document.querySelector(`.temp-item[data-id="${id}"]`);
+      if(freshEl){freshEl.classList.add('flash');setTimeout(()=>freshEl.classList.remove('flash'),450);}
+    }
+  }
 }
 
 function postponeTemp(id){
@@ -1179,7 +1210,13 @@ function fc(el,filter){
   document.querySelectorAll('#cat-chips .chip').forEach(c=>c.classList.remove('on'));
   el.classList.add('on');currentFilter=filter;renderRoutines();
 }
-function toggleHardMode(){DB.user.hardMode=!DB.user.hardMode;saveDB();renderHeader();showToast(DB.user.hardMode?'CHROME MODE ACTIVE':'CHROME MODE DISABLED');}
+function toggleHardMode(){
+  DB.user.hardMode=!DB.user.hardMode;saveDB();renderHeader();
+  showToast(DB.user.hardMode?'CHROME MODE ACTIVE':'CHROME MODE DISABLED');
+  const banner=document.getElementById('chrome-banner');
+  banner.classList.remove('cflash');void banner.offsetWidth;
+  banner.classList.add('cflash');setTimeout(()=>banner.classList.remove('cflash'),450);
+}
 function showToast(msg,bonus=false){
   const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(bonus?' bonus':'');
   t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);
