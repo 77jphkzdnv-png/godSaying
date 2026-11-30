@@ -315,6 +315,14 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
 .ob-feat-em{font-size:20px;flex-shrink:0}
 .ob-feat-title{font-size:12px;font-weight:800;margin-bottom:2px}
 .ob-feat-sub{font-size:10px;color:var(--t2);font-weight:500}
+/* RIPPLE + FLASH */
+.q-item{overflow:hidden;position:relative}
+.ripple{position:absolute;border-radius:50%;background:rgba(0,240,255,.22);transform:scale(0);animation:ripple .5s linear;pointer-events:none;width:80px;height:80px;margin-left:-40px;margin-top:-40px}
+@keyframes ripple{to{transform:scale(6);opacity:0}}
+@keyframes card-flash{0%{background:rgba(0,240,255,.15)}100%{background:var(--s1)}}
+.q-item.flash{animation:card-flash .45s ease}
+/* Q-META */
+.q-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px}
 /* iPhone full-screen PWA */
 @media(max-width:430px){
   body{padding:0;align-items:flex-start;background:var(--bg)}
@@ -377,7 +385,10 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
 
   /* 컨트랙트 */
   .q-list{padding:0 16px;gap:8px}
-  .q-item{padding:13px 14px;gap:12px}
+  .q-item{padding:14px 14px}
+  .q-meta{gap:7px;margin-top:6px}
+  .qtag{font-size:11px;padding:4px 10px;border-radius:5px}
+  .q-xp{font-size:12px}
   .q-chk{width:26px;height:26px;border-radius:5px;font-size:13px}
   .q-name{font-size:15px}
   .qtag{font-size:9px;padding:3px 7px}
@@ -857,9 +868,9 @@ function renderGemsAndContracts(){
     const streakHtml=streak>0?`<div class="q-streak${streak>=3?' hot':''}">⚡${streak}</div>`:'';
     const div=document.createElement('div');div.className='q-item'+(isDone?' done':'');div.dataset.idx=q.idx;
     div.innerHTML=`<div class="q-chk">${isDone?'▲':''}</div>
-      <div class="q-info"><div class="q-name">${q.name}</div><div class="q-tags">${tags}</div></div>
-      <div class="q-right">${streakHtml}<div class="q-xp">+${q.xp} REP</div></div>`;
-    div.onclick=()=>toggleQ(q.idx,div);list.appendChild(div);
+      <div class="q-info"><div class="q-name">${q.name}</div><div class="q-meta">${tags}<span class="q-xp">+${q.xp} REP</span></div></div>
+      <div class="q-right">${streakHtml}</div>`;
+    div.onclick=(e)=>{createRipple(div,e);toggleQ(q.idx,div);};list.appendChild(div);
   });
 }
 
@@ -975,6 +986,14 @@ function renderQuestMgmt(){
 }
 
 /* ═══════ QUEST TOGGLE ═══════ */
+function createRipple(el,e){
+  const rect=el.getBoundingClientRect();
+  const r=document.createElement('span');
+  r.className='ripple';
+  r.style.left=(e.clientX-rect.left)+'px';
+  r.style.top=(e.clientY-rect.top)+'px';
+  el.appendChild(r);setTimeout(()=>r.remove(),500);
+}
 function toggleQ(idx,el){
   const today=dateKey();if(!DB.daily[today])DB.daily[today]={done:[],allDone:false,tempTasks:[]};
   const done=DB.daily[today].done;const q=DB.quests[idx];if(!q||q.deleted)return;
@@ -992,6 +1011,7 @@ function toggleQ(idx,el){
     DB.stats.totalXP=(DB.stats.totalXP||0)+xpGain;
     el.classList.add('done');el.querySelector('.q-chk').textContent='▲';
     el.classList.add('newly-done');setTimeout(()=>el.classList.remove('newly-done'),300);
+    el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),450);
     if(bonus){
       // Show bonus indicator on gem
       const aq=activeQ();const gemIdx=aq.findIndex(x=>x.idx===idx);
