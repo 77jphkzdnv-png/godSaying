@@ -345,6 +345,11 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
 .chrome-compact .cb-dot{width:6px;height:6px;border-radius:50%;background:var(--mg);box-shadow:0 0 6px var(--mg);flex-shrink:0;animation:pulse-mg 2s ease-in-out infinite}
 .chrome-compact .cb-text{font-size:11px;color:var(--mg);font-weight:800;letter-spacing:.5px;flex:1}
 .chrome-compact .cb-sub{font-size:10px;color:rgba(255,0,60,.5);font-weight:600;letter-spacing:.3px;white-space:nowrap}
+/* DRAG REORDER */
+.drag-handle{padding:4px 6px;color:var(--t2);font-size:16px;cursor:grab;touch-action:none;user-select:none;opacity:.35;line-height:1;letter-spacing:2px;flex-shrink:0}
+.q-item.dragging{opacity:.2!important;background:rgba(0,240,255,.02)!important}
+.q-item.drag-over{border-color:var(--cy)!important;border-top:2px solid var(--cy)!important;background:rgba(0,240,255,.1)!important}
+.q-drag-ghost{position:fixed;z-index:200;pointer-events:none;transform:scale(1.04) rotate(.5deg);box-shadow:0 12px 48px rgba(0,0,0,.9),0 0 32px rgba(0,240,255,.4);border-radius:8px;background:var(--s1);border:1px solid rgba(0,240,255,.5)}
 /* RIPPLE + FLASH */
 .q-item{overflow:hidden;position:relative}
 .ripple{position:absolute;border-radius:50%;background:rgba(0,240,255,.22);transform:scale(0);animation:ripple .5s linear;pointer-events:none;width:80px;height:80px;margin-left:-40px;margin-top:-40px}
@@ -761,7 +766,12 @@ let DB=null,currentFilter='전체',tempOpen=false;
 function dateKey(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return dateKey(d);}
 function todayDone(){return DB.daily[dateKey()]?.done||[];}
-function activeQ(){return DB.quests.map((q,i)=>({...q,idx:i})).filter(q=>!q.deleted);}
+function activeQ(){
+  return DB.quests
+    .map((q,i)=>({...q,idx:i}))
+    .filter(q=>!q.deleted)
+    .sort((a,b)=>(a.sortOrder??a.idx)-(b.sortOrder??b.idx));
+}
 
 /* ═══════ SUPABASE DB ═══════ */
 let _saveTimer,_session=null;
@@ -805,7 +815,12 @@ function bootApp(){
   if(!DB.stats)DB.stats={totalXP:0,totalMissions:0,currentStreak:0,longestStreak:0,level:0,earnedBadges:[],perfectDays:0,habitDone:{}};
   if(!DB.history)DB.history={};
   if(!DB.asset)DB.asset={current:0,goal:100};
-  checkDayRollover();renderAll();setTimeout(()=>renderGemsAndContracts(),200);
+  ensureSortOrder();
+  checkDayRollover();renderAll();setTimeout(()=>{renderGemsAndContracts();setupQDrag();},200);
+}
+
+function ensureSortOrder(){
+  DB.quests.forEach((q,i)=>{if(!q.deleted&&q.sortOrder===undefined)q.sortOrder=i;});
 }
 
 function checkDayRollover(){
@@ -964,8 +979,9 @@ function renderGemsAndContracts(){
         <div class="q-name">${q.name}</div>
         <div class="q-meta"><span class="q-xp">+${q.xp} REP</span></div>
       </div>
-      <div class="q-right">${streakHtml}</div>`;
+      <div class="q-right">${streakHtml}<div class="drag-handle">⠿</div></div>`;
     div.onclick=(e)=>{
+      if(e.target.closest('.drag-handle'))return;
       const rect=div.getBoundingClientRect();
       toggleQ(q.idx,div,e.clientX-rect.left,e.clientY-rect.top);
     };list.appendChild(div);
@@ -1081,6 +1097,65 @@ function renderQuestMgmt(){
       <div class="q-mgmt-actions"><button class="q-mgmt-btn q-mgmt-edit" onclick="openModal('editQuest',${q.idx})">✏️</button><button class="q-mgmt-btn q-mgmt-del" onclick="deleteQuest(${q.idx})">🗑</button></div>`;
     list.appendChild(div);
   });
+}
+
+/* ═══════ DRAG REORDER ═══════ */
+let _dragState=null;
+function setupQDrag(){
+  const list=document.getElementById('q-list');
+  if(!list||list._dragInit)return;
+  list._dragInit=true;
+  list.addEventListener('touchstart',e=>{
+    const handle=e.target.closest('.drag-handle');
+    if(!handle)return;
+    const item=handle.closest('.q-item');if(!item)return;
+    const touch=e.touches[0];const rect=item.getBoundingClientRect();
+    const ghost=item.cloneNode(true);
+    ghost.className='q-item q-drag-ghost';
+    ghost.style.left=rect.left+'px';ghost.style.top=rect.top+'px';ghost.style.width=rect.width+'px';
+    document.querySelector('.phone').appendChild(ghost);
+    item.classList.add('dragging');
+    _dragState={item,ghost,idx:parseInt(item.dataset.idx),offsetY:touch.clientY-rect.top,target:null};
+    document.addEventListener('touchmove',_onDragMove,{passive:false});
+    document.addEventListener('touchend',_onDragEnd,{once:true});
+  },{passive:true});
+}
+
+function _onDragMove(e){
+  if(!_dragState)return;
+  e.preventDefault();
+  const touch=e.touches[0];
+  _dragState.ghost.style.top=(touch.clientY-_dragState.offsetY)+'px';
+  const list=document.getElementById('q-list');
+  const items=[...list.querySelectorAll('.q-item:not(.dragging)')];
+  items.forEach(it=>it.classList.remove('drag-over'));
+  let target=null;
+  for(const it of items){
+    const r=it.getBoundingClientRect();
+    if(touch.clientY<r.top+r.height/2){target=it;break;}
+  }
+  if(!target&&items.length)target=items[items.length-1];
+  if(target){target.classList.add('drag-over');_dragState.target=parseInt(target.dataset.idx);}
+}
+
+function _onDragEnd(){
+  if(!_dragState)return;
+  document.removeEventListener('touchmove',_onDragMove);
+  _dragState.ghost.remove();
+  _dragState.item.classList.remove('dragging');
+  document.querySelectorAll('#q-list .drag-over').forEach(el=>el.classList.remove('drag-over'));
+  if(_dragState.target!==null&&_dragState.target!==_dragState.idx){
+    const aq=activeQ();
+    const sorted=aq.map(q=>q.idx);
+    const fp=sorted.indexOf(_dragState.idx);
+    let tp=sorted.indexOf(_dragState.target);
+    sorted.splice(fp,1);
+    if(fp<tp)tp--;
+    sorted.splice(tp,0,_dragState.idx);
+    sorted.forEach((qi,order)=>{DB.quests[qi].sortOrder=order;});
+    saveDB();renderGemsAndContracts();renderRoutines();
+  }
+  _dragState=null;
 }
 
 /* ═══════ QUEST TOGGLE ═══════ */
