@@ -40,21 +40,26 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
 .bnav-lbl{font-size:9px;font-weight:700;color:var(--t2);letter-spacing:1px;text-transform:uppercase}
 .bnav-btn.active .bnav-lbl{color:var(--cy)}
 
-/* TODAY HEAD */
-.today-head{padding:14px 24px 0;display:flex;justify-content:space-between;align-items:flex-start}
-.today-left{display:flex;flex-direction:column;gap:1px}
-.greet{font-size:11px;color:var(--t2);font-weight:600;letter-spacing:1px;text-transform:uppercase}
-.today-date-txt{font-size:17px;font-weight:800;letter-spacing:-.3px}
-.grade-badge{display:flex;align-items:center;gap:5px;background:var(--cy-d);border:1px solid var(--cy-b);border-radius:6px;padding:5px 11px;margin-top:5px}
-.grade-txt{font-size:10px;font-weight:800;color:var(--cy);letter-spacing:1px;text-transform:uppercase}
+/* TODAY HEAD HUD */
+.today-head{padding:14px 20px 0;display:flex;justify-content:space-between;align-items:center}
+.today-left{display:flex;flex-direction:column;gap:2px}
+.greet{font-size:10px;color:var(--cy);font-weight:800;letter-spacing:2.5px;text-transform:uppercase}
+.today-date-txt{font-size:26px;font-weight:900;letter-spacing:-1px;line-height:1.1}
+.hud-grade{display:flex;align-items:center;gap:10px}
+.hud-grade-icon{font-size:38px;line-height:1;filter:drop-shadow(0 0 14px var(--cy))}
+.hud-grade-info{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.grade-txt{font-size:14px;font-weight:900;color:var(--cy);letter-spacing:1px;text-transform:uppercase;text-shadow:0 0 10px rgba(0,240,255,.4)}
+.hud-grade-num{font-size:11px;font-weight:700;color:var(--t2);letter-spacing:1px}
+.hud-scan{height:1px;background:linear-gradient(90deg,transparent,var(--cy) 30%,var(--cy) 70%,transparent);margin:10px 0 0;opacity:.3}
 
-/* MOTIVATION */
-.mot-card{margin:12px 20px 0;background:var(--s1);border-radius:8px;padding:12px 16px;display:flex;align-items:center;gap:12px;border-left:3px solid var(--cy);transition:border-color .4s}
+/* MOTIVATION SLIM */
+.mot-card{margin:8px 16px 0;background:var(--s1);border-radius:6px;padding:7px 12px;display:flex;align-items:center;gap:8px;border-left:2px solid var(--cy);transition:border-color .4s;overflow:hidden}
 .mot-card.danger{border-left-color:var(--mg)}
-.mot-card.win{border-left-color:var(--ye);background:rgba(255,229,0,.05)}
-.mot-emoji{font-size:22px;flex-shrink:0;line-height:1}
-.mot-title{font-size:13px;font-weight:800;margin-bottom:2px;letter-spacing:-.2px}
-.mot-sub{font-size:10px;color:var(--t2);font-weight:600;letter-spacing:.3px}
+.mot-card.win{border-left-color:var(--ye);background:rgba(255,229,0,.04)}
+.mot-emoji{font-size:14px;flex-shrink:0;line-height:1}
+.mot-title{font-size:12px;font-weight:800;letter-spacing:.3px;white-space:nowrap}
+.mot-sep{color:var(--t2);opacity:.3;font-size:12px;flex-shrink:0}
+.mot-sub{font-size:11px;color:var(--t2);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
 
 /* GEM ROW */
 .gem-section{padding:14px 20px 10px;display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -375,18 +380,19 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
   .bnav-ic{font-size:24px}
   .bnav-lbl{font-size:10px}
 
-  /* 헤더 */
-  .today-head{padding:14px 20px 0}
-  .greet{font-size:11px;letter-spacing:1.5px}
-  .today-date-txt{font-size:22px;letter-spacing:-.5px}
-  .grade-badge{padding:6px 13px}
-  .grade-txt{font-size:12px}
+  /* 헤더 HUD */
+  .today-head{padding:16px 20px 0}
+  .greet{font-size:11px;letter-spacing:2.5px}
+  .today-date-txt{font-size:26px;letter-spacing:-1px}
+  .hud-grade-icon{font-size:40px}
+  .grade-txt{font-size:15px;letter-spacing:1px}
+  .hud-grade-num{font-size:11px}
 
-  /* 동기부여 카드 */
-  .mot-card{margin:12px 16px 0;padding:14px 16px}
-  .mot-emoji{font-size:28px}
-  .mot-title{font-size:17px;letter-spacing:-.3px}
-  .mot-sub{font-size:12px}
+  /* 동기부여 슬림 */
+  .mot-card{margin:8px 16px 0;padding:7px 12px}
+  .mot-emoji{font-size:13px}
+  .mot-title{font-size:12px}
+  .mot-sub{font-size:11px}
 
   /* 젬 */
   .gem-section{padding:12px 16px 8px}
@@ -505,16 +511,25 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
     <div id="s-today" class="screen active">
       <div class="today-head">
         <div class="today-left">
-          <div class="greet" id="greet-txt">GOOD MORNING</div>
+          <div class="greet" id="greet-txt">MIDDAY</div>
           <div class="today-date-txt" id="today-date">-</div>
         </div>
-        <div class="grade-badge"><span>⚡</span><span class="grade-txt" id="lv-badge-txt">NEWBIE</span></div>
+        <div class="hud-grade">
+          <div class="hud-grade-icon" id="lv-grade-icon">⚡</div>
+          <div class="hud-grade-info">
+            <div class="grade-txt" id="lv-badge-txt">NEWBIE</div>
+            <div class="hud-grade-num" id="lv-grade-num">GR.1</div>
+          </div>
+        </div>
       </div>
+      <div class="hud-scan"></div>
 
-      <!-- 동기부여 -->
+      <!-- 동기부여 (슬림) -->
       <div class="mot-card" id="mot-card">
         <div class="mot-emoji" id="mot-emoji">⚡</div>
-        <div><div class="mot-title" id="mot-title">SYSTEM READY</div><div class="mot-sub" id="mot-sub">AWAITING FIRST CONTRACT</div></div>
+        <span class="mot-title" id="mot-title">SYSTEM READY</span>
+        <span class="mot-sep">·</span>
+        <span class="mot-sub" id="mot-sub">AWAITING FIRST CONTRACT</span>
       </div>
 
       <!-- 젬 -->
@@ -868,6 +883,8 @@ function renderHeader(){
   document.getElementById('today-date').textContent=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${days[d.getDay()]}`;
   const lv=LEVELS[DB.stats.level]||LEVELS[0];
   document.getElementById('lv-badge-txt').textContent=lv.name;
+  document.getElementById('lv-grade-icon').textContent=lv.icon;
+  document.getElementById('lv-grade-num').textContent=`GR.${DB.stats.level+1}`;
   const hm=DB.user.hardMode;
   document.getElementById('cb-text').textContent=hm?'CHROME MODE // ACTIVE':'CHROME MODE // OFF';
   document.getElementById('cb-sub').textContent=hm?'FAIL TODAY → STREAK WIPED':'STANDARD PROTOCOL';
@@ -1086,28 +1103,14 @@ function toggleQ(idx,el,rippleX,rippleY){
     DB.stats.totalXP=Math.max(0,(DB.stats.totalXP||0)-q.xp);
     el.classList.remove('done');el.querySelector('.q-chk').textContent='';
   }else{
-    // Variable Reward (Skinner): 20% chance of BONUS REP
-    const bonus=Math.random()<0.2;const xpGain=bonus?Math.round(q.xp*1.5):q.xp;
     DB.daily[today].done.push(idx);
     DB.stats.totalMissions=(DB.stats.totalMissions||0)+1;
-    DB.stats.totalXP=(DB.stats.totalXP||0)+xpGain;
+    DB.stats.totalXP=(DB.stats.totalXP||0)+q.xp;
     el.classList.add('done');el.querySelector('.q-chk').textContent='▲';
     el.classList.add('newly-done');setTimeout(()=>el.classList.remove('newly-done'),300);
-    if(bonus){
-      // Show bonus indicator on gem
-      const aq=activeQ();const gemIdx=aq.findIndex(x=>x.idx===idx);
-      const gems=document.getElementById('gems-row').children;
-      if(gems[gemIdx]){
-        gems[gemIdx].classList.add('just-done');
-        const bonusEl=document.createElement('div');bonusEl.className='bonus-rep';bonusEl.textContent='+BONUS!';
-        gems[gemIdx].appendChild(bonusEl);setTimeout(()=>bonusEl.remove(),1500);
-      }
-      showToast(`⚡ BONUS REP! +${xpGain} REP`,true);
-    }else{
-      const gems=document.getElementById('gems-row').children;
-      const aq=activeQ();const gemIdx=aq.findIndex(x=>x.idx===idx);
-      if(gems[gemIdx]){gems[gemIdx].classList.add('just-done');setTimeout(()=>gems[gemIdx].classList.remove('just-done'),400);}
-    }
+    const gems=document.getElementById('gems-row').children;
+    const aq=activeQ();const gemIdx=aq.findIndex(x=>x.idx===idx);
+    if(gems[gemIdx]){gems[gemIdx].classList.add('just-done');setTimeout(()=>gems[gemIdx].classList.remove('just-done'),400);}
     const hd=DB.stats.habitDone||{};hd[q.name]=(hd[q.name]||0)+1;DB.stats.habitDone=hd;
   }
   const aq=activeQ();
