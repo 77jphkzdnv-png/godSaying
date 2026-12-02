@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
@@ -300,7 +301,17 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
 .tag-opt{padding:5px 11px;border-radius:4px;font-size:9px;font-weight:800;cursor:pointer;background:var(--s2);color:var(--t2);border:1px solid transparent;user-select:none;transition:all .15s;letter-spacing:1px;text-transform:uppercase}
 .tag-opt.on{border-color:var(--cy-b);color:var(--cy);background:var(--cy-d)}
 
-/* TOAST */
+/* LUCIDE ICONS */
+.bnav-ic svg{width:22px;height:22px;display:block;stroke:currentColor;stroke-width:1.8;fill:none}
+.bnav-btn.active .bnav-ic svg{stroke:var(--cy)}
+.bnav-btn:not(.active) .bnav-ic svg{stroke:var(--t2)}
+.set-ic svg{width:16px;height:16px;display:block;stroke:var(--cy);stroke-width:1.8;fill:none}
+.set-ic.mg svg{stroke:var(--mg)}
+.set-ic.dim svg{stroke:var(--t2)}
+.me-av{font-size:0}
+.me-av svg{width:36px;height:36px;stroke:#06080D;stroke-width:1.6;fill:none}
+
+
 .toast{position:absolute;bottom:96px;left:50%;transform:translateX(-50%) translateY(16px);background:rgba(0,240,255,.1);border:1px solid rgba(0,240,255,.25);border-radius:4px;padding:8px 16px;font-size:11px;font-weight:700;color:var(--cy);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:40;white-space:nowrap;letter-spacing:.5px}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.bonus{background:rgba(255,229,0,.1);border-color:rgba(255,229,0,.3);color:var(--ye)}
@@ -396,12 +407,12 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
 .hero-grade-row{display:flex;align-items:center;gap:14px;padding:6px 20px 4px}
 .hero-grade-icon-big{font-size:56px;line-height:1;filter:drop-shadow(0 0 20px var(--cy))}
 .hero-grade-mid{display:flex;flex-direction:column;gap:0}
-.hero-lv-num{font-size:68px;font-weight:900;color:var(--cy);line-height:.88;font-family:'Courier New',monospace;letter-spacing:-3px;text-shadow:0 0 40px rgba(0,240,255,.5),0 0 80px rgba(0,240,255,.2)}
+.hero-lv-num{font-size:68px;font-weight:900;color:var(--cy);line-height:.88;letter-spacing:-3px;text-shadow:0 0 40px rgba(0,240,255,.5),0 0 80px rgba(0,240,255,.2)}
 .hero-lv-name{font-size:13px;font-weight:900;letter-spacing:3px;text-transform:uppercase;color:var(--t1);opacity:.85;margin-top:3px}
 /* hero stats big row */
 .hero-stats-row{display:flex;justify-content:space-around;align-items:center;padding:10px 0;margin:6px 16px 0;background:var(--s1);border-radius:8px;border:1px solid var(--bd);flex-shrink:0}
 .hero-stat{text-align:center;padding:0 8px}
-.hero-stat-num{font-size:30px;font-weight:900;font-family:'Courier New',monospace;line-height:1}
+.hero-stat-num{font-size:30px;font-weight:900;line-height:1}
 .hero-stat-lbl{font-size:9px;font-weight:700;letter-spacing:1.5px;color:var(--t2);text-transform:uppercase;margin-top:2px}
 .hero-stat-sep{width:1px;height:38px;background:var(--bd)}
 /* skill tree fills remaining hero space */
@@ -678,7 +689,7 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
     <!-- ★ PROFILE -->
     <div id="s-me" class="screen">
       <div class="me-top">
-        <div class="me-av">🧑</div>
+        <div class="me-av"><i data-lucide="cpu"></i></div>
         <div class="me-name" id="me-name" onclick="openModal('name')">RUNNER ✏️</div>
         <div class="me-tag" id="me-tag">GR.1 NEWBIE · DAY 1</div>
       </div>
@@ -690,13 +701,13 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
       <div class="set-sec">
         <div class="set-title">SYSTEM CONFIG</div>
         <div class="set-list">
-          <div class="set-item" onclick="openModal('name')"><div class="set-left"><div class="set-ic">✏️</div><div class="set-nm">이름 변경</div></div><span class="set-arr">›</span></div>
-          <div class="set-item" onclick="openQuestMgmt()"><div class="set-left"><div class="set-ic">📋</div><div class="set-nm">할일 관리</div></div><span class="set-arr">›</span></div>
-          <div class="set-item" onclick="toggleHardMode()"><div class="set-left"><div class="set-ic" style="background:var(--mg-d)">🔴</div><div class="set-nm" id="hardmode-nm" style="color:var(--mg)">CHROME MODE ON</div></div><span class="set-arr">›</span></div>
-          <div class="set-item" onclick="openModal('asset')"><div class="set-left"><div class="set-ic">💰</div><div class="set-nm">목표 자산 수정</div></div><span class="set-arr">›</span></div>
-          <div class="set-item" onclick="exportData()"><div class="set-left"><div class="set-ic">📤</div><div class="set-nm">데이터 내보내기</div></div><span class="set-arr">›</span></div>
-          <div class="set-item" onclick="resetConfirm()"><div class="set-left"><div class="set-ic">⚠️</div><div class="set-nm" style="color:var(--mg)">WIPE ALL DATA</div></div><span class="set-arr">›</span></div>
-          <div class="set-item" onclick="signOut()"><div class="set-left"><div class="set-ic">🚪</div><div class="set-nm" style="color:var(--t2)">로그아웃</div></div><span class="set-arr">›</span></div>
+          <div class="set-item" onclick="openModal('name')"><div class="set-left"><div class="set-ic"><i data-lucide="pencil"></i></div><div class="set-nm">이름 변경</div></div><span class="set-arr">›</span></div>
+          <div class="set-item" onclick="openQuestMgmt()"><div class="set-left"><div class="set-ic"><i data-lucide="list-checks"></i></div><div class="set-nm">할일 관리</div></div><span class="set-arr">›</span></div>
+          <div class="set-item" onclick="toggleHardMode()"><div class="set-left"><div class="set-ic mg" style="background:var(--mg-d)"><i data-lucide="shield-off"></i></div><div class="set-nm" id="hardmode-nm" style="color:var(--mg)">CHROME MODE ON</div></div><span class="set-arr">›</span></div>
+          <div class="set-item" onclick="openModal('asset')"><div class="set-left"><div class="set-ic"><i data-lucide="trending-up"></i></div><div class="set-nm">목표 자산 수정</div></div><span class="set-arr">›</span></div>
+          <div class="set-item" onclick="exportData()"><div class="set-left"><div class="set-ic"><i data-lucide="download"></i></div><div class="set-nm">데이터 내보내기</div></div><span class="set-arr">›</span></div>
+          <div class="set-item" onclick="resetConfirm()"><div class="set-left"><div class="set-ic mg"><i data-lucide="alert-triangle"></i></div><div class="set-nm" style="color:var(--mg)">WIPE ALL DATA</div></div><span class="set-arr">›</span></div>
+          <div class="set-item" onclick="signOut()"><div class="set-left"><div class="set-ic dim"><i data-lucide="log-out"></i></div><div class="set-nm" style="color:var(--t2)">로그아웃</div></div><span class="set-arr">›</span></div>
         </div>
       </div>
       <div class="app-ver">EDGE RUN v2.0 · <span>SUPABASE SYNC</span></div>
@@ -705,10 +716,10 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
 
   <!-- BOTTOM NAV -->
   <div class="bnav">
-    <button class="bnav-btn active" onclick="tab('today',this)"><span class="bnav-ic">⚡</span><span class="bnav-lbl">TODAY</span></button>
-    <button class="bnav-btn" onclick="tab('routine',this)"><span class="bnav-ic">🔗</span><span class="bnav-lbl">MATRIX</span></button>
-    <button class="bnav-btn" onclick="tab('record',this)"><span class="bnav-ic">📊</span><span class="bnav-lbl">LOG</span></button>
-    <button class="bnav-btn" onclick="tab('me',this)"><span class="bnav-ic">👤</span><span class="bnav-lbl">PROFILE</span></button>
+    <button class="bnav-btn active" onclick="tab('today',this)"><span class="bnav-ic"><i data-lucide="zap"></i></span><span class="bnav-lbl">TODAY</span></button>
+    <button class="bnav-btn" onclick="tab('routine',this)"><span class="bnav-ic"><i data-lucide="network"></i></span><span class="bnav-lbl">MATRIX</span></button>
+    <button class="bnav-btn" onclick="tab('record',this)"><span class="bnav-ic"><i data-lucide="activity"></i></span><span class="bnav-lbl">LOG</span></button>
+    <button class="bnav-btn" onclick="tab('me',this)"><span class="bnav-ic"><i data-lucide="cpu"></i></span><span class="bnav-lbl">PROFILE</span></button>
   </div>
 
   <!-- QUEST MGMT -->
@@ -850,6 +861,7 @@ function saveDB(){
 /* ═══════ BOOT ═══════ */
 let _booted=false;
 window.addEventListener('load',()=>{
+  if(window.lucide)lucide.createIcons();
   sb.auth.onAuthStateChange(async(event,session)=>{
     _session=session;
     if(!session){
