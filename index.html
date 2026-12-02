@@ -61,7 +61,22 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
 .mot-sep{color:var(--t2);opacity:.3;font-size:12px;flex-shrink:0}
 .mot-sub{font-size:11px;color:var(--t2);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
 
-/* GEM ROW */
+/* SKILL TREE */
+.skill-tree-section{padding:8px 0 4px;display:flex;flex-direction:column;align-items:center}
+#skill-tree-svg{width:100%;max-width:100%;overflow:visible}
+#skill-tree-svg svg{overflow:visible}
+/* BURST ANIMATIONS */
+@keyframes pip-burst{0%{width:8px;height:8px;opacity:1}40%{width:36px;height:36px;opacity:.9;box-shadow:0 0 20px 8px var(--c)}100%{width:60px;height:60px;opacity:0;box-shadow:0 0 40px 20px transparent}}
+@keyframes node-burst{0%{width:44px;height:44px;opacity:1;border-width:3px}30%{width:100px;height:100px;opacity:.8;border-width:2px;box-shadow:0 0 60px 20px var(--c),inset 0 0 30px 8px var(--c)}70%{width:160px;height:160px;opacity:.3;border-width:1px}100%{width:220px;height:220px;opacity:0}}
+@keyframes node-shake{0%,100%{transform:translate(-50%,-50%) scale(1)}15%{transform:translate(-48%,-52%) scale(1.1) rotate(-4deg)}30%{transform:translate(-52%,-48%) scale(1.15) rotate(4deg)}45%{transform:translate(-48%,-52%) scale(1.08) rotate(-2deg)}60%{transform:translate(-52%,-48%) scale(1.05) rotate(2deg)}75%{transform:translate(-50%,-50%) scale(1.02)}}
+@keyframes particle-fly{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(.3)}}
+@keyframes screen-flash{0%,100%{opacity:0}50%{opacity:1}}
+.skill-burst{position:fixed;border-radius:50%;pointer-events:none;z-index:150;transform:translate(-50%,-50%)}
+.skill-burst.pip{background:var(--c);animation:pip-burst .45s ease-out both}
+.skill-burst.node-ring{background:transparent;border:2px solid var(--c);box-shadow:0 0 40px 10px var(--c);animation:node-burst .9s ease-out both,node-shake .6s .05s ease-in-out both}
+.skill-burst.particle{width:7px;height:7px;background:var(--c);box-shadow:0 0 8px 2px var(--c);animation:particle-fly .7s ease-out both}
+.skill-burst.flash{width:300px;height:300px;background:radial-gradient(circle,var(--c) 0%,transparent 70%);animation:screen-flash .4s ease both}
+/* GEM */
 .gem-section{padding:14px 20px 10px;display:flex;flex-direction:column;align-items:center;gap:8px}
 .gems-row{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
 .gem{width:34px;height:34px;border-radius:6px;background:var(--s2);position:relative;cursor:pointer;transition:all .3s cubic-bezier(.4,0,.2,1);border:1px solid rgba(0,240,255,.1);flex-shrink:0}
@@ -537,11 +552,12 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
         <span class="mot-sub" id="mot-sub">AWAITING FIRST CONTRACT</span>
       </div>
 
-      <!-- 젬 -->
-      <div class="gem-section">
-        <div class="gems-row" id="gems-row"></div>
+      <!-- 스킬트리 웹 -->
+      <div class="skill-tree-section">
+        <div id="skill-tree-svg"></div>
         <div class="gem-stats"><span id="gem-done-txt">0/0</span><span class="gem-sep">·</span><span><span class="hi" id="gem-xp-txt">0</span> REP</span></div>
       </div>
+      <div id="gems-row" style="display:none"></div>
 
       <!-- 66일 -->
       <div class="day66-wrap">
@@ -758,6 +774,9 @@ const DEFAULT_CATS=['아침','신체','정신','공부','재테크','기타'];
 const EMOJIS=['☀️','💧','🏃','📚','🧠','🧘','✍️','🏋️','🥗','😴','💊','🎸','🛁','🚿','🌿'];
 
 const TAG_SYM={'아침':'◈','신체':'◆','정신':'◇','공부':'▣','재테크':'⊕','기타':'○'};
+const TAG_COLORS={'아침':'#FFE500','신체':'#00F0FF','정신':'#BD00FF','공부':'FF003C','재테크':'#00D4E0','기타':'#4A6B80'};
+// TAG_COLORS 값에서 # 없는 것 보정
+Object.keys(TAG_COLORS).forEach(k=>{if(!TAG_COLORS[k].startsWith('#'))TAG_COLORS[k]='#'+TAG_COLORS[k];});
 
 /* ═══════ STATE ═══════ */
 let DB=null,currentFilter='전체',tempOpen=false;
@@ -875,6 +894,140 @@ function getMotivation(done,total){
   return{emoji:'⚡',title:'CONTRACTS RUNNING',sub:`${done} CLEARED — CHAIN STARTED`,cls:''};
 }
 
+/* ═══════ SKILL TREE ═══════ */
+function strHash(s){let h=5381;for(let c of s)h=((h<<5)+h)^c.charCodeAt(0);return Math.abs(h);}
+function hexToRgb(hex){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return`${r},${g},${b}`;}
+function tagColor(t){return TAG_COLORS[t]||(()=>{const p=['#FF6B9D','#C77DFF','#48CAE4','#F77F00','#4CC9F0','#43AA8B'];return p[strHash(t)%p.length];})();}
+function cbPt(x0,y0,x1,y1,x2,y2,x3,y3,t){const m=1-t;return{x:m*m*m*x0+3*m*m*t*x1+3*m*t*t*x2+t*t*t*x3,y:m*m*m*y0+3*m*m*t*y1+3*m*t*t*y2+t*t*t*y3};}
+
+function renderSkillTree(){
+  const container=document.getElementById('skill-tree-svg');if(!container)return;
+  const aq=activeQ(),done=todayDone();
+  const tagMap={};
+  aq.forEach(q=>(q.tags||[]).forEach(t=>{
+    if(!tagMap[t])tagMap[t]={total:0,done:0};
+    tagMap[t].total++;
+    if(done.includes(q.idx))tagMap[t].done++;
+  }));
+  const tags=Object.entries(tagMap).filter(([,v])=>v.total>0);
+  if(!tags.length){container.innerHTML='';return;}
+
+  const W=360,H=260,cx=W/2,cy=H/2,NDIST=118;
+  const totalDone=done.filter(i=>aq.some(q=>q.idx===i)).length;
+  const totalAll=aq.length;
+  const lines=[];
+
+  // defs
+  lines.push(`<svg viewBox="0 0 ${W} ${H}" width="100%" style="overflow:visible"><defs>`);
+  lines.push(`<filter id="fg"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`);
+  lines.push(`<filter id="fg2"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`);
+  lines.push(`</defs>`);
+
+  tags.forEach(([tag,info],i)=>{
+    const angle=(i/tags.length)*2*Math.PI-Math.PI/2+((strHash(tag)%400)-200)/2000*Math.PI;
+    const nx=cx+NDIST*Math.cos(angle),ny=cy+NDIST*Math.sin(angle);
+    const perp={x:-Math.sin(angle),y:Math.cos(angle)};
+    const sign=strHash(tag)%2===0?1:-1;
+    const ca=18+(strHash(tag)%22);
+    const cp1x=cx+(nx-cx)*.38+perp.x*ca*sign,cp1y=cy+(ny-cy)*.38+perp.y*ca*sign;
+    const cp2x=cx+(nx-cx)*.72-perp.x*ca*0.6*sign,cp2y=cy+(ny-cy)*.72-perp.y*ca*0.6*sign;
+    const color=tagColor(tag),rgb=hexToRgb(color);
+    const N=info.total,dc=info.done,complete=dc>=N;
+
+    // base path
+    lines.push(`<path d="M${cx},${cy} C${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${nx.toFixed(1)},${ny.toFixed(1)}" fill="none" stroke="rgba(${rgb},.12)" stroke-width="2" stroke-linecap="round"/>`);
+
+    // pips
+    for(let p=1;p<=N;p++){
+      const t=p/(N+1);
+      const pt=cbPt(cx,cy,cp1x,cp1y,cp2x,cp2y,nx,ny,t);
+      const lit=p<=dc;
+      const pid=`pip-${tag.replace(/\s/g,'_')}-${p}`;
+      if(lit){
+        lines.push(`<circle id="${pid}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="5.5" fill="${color}" filter="url(#fg)"/>`);
+        lines.push(`<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="2" fill="rgba(255,255,255,.85)"/>`);
+      }else{
+        lines.push(`<circle id="${pid}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4" fill="rgba(${rgb},.07)" stroke="rgba(${rgb},.28)" stroke-width="1"/>`);
+      }
+    }
+
+    // lit overlay path
+    if(dc>0){
+      const te=dc/(N+1);const pts=[];
+      for(let t=0;t<=te+0.001;t+=0.04){const pt=cbPt(cx,cy,cp1x,cp1y,cp2x,cp2y,nx,ny,Math.min(t,te));pts.push(`${pt.x.toFixed(1)},${pt.y.toFixed(1)}`);}
+      lines.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" opacity=".75" filter="url(#fg)"/>`);
+    }
+
+    // tag node
+    const nr=complete?22:17;
+    const nfill=complete?color:'rgba(6,8,13,.95)';
+    const nstroke=complete?color:`rgba(${rgb},.35)`;
+    lines.push(`<circle id="node-${tag}" cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="${nr}" fill="${nfill}" stroke="${nstroke}" stroke-width="${complete?2:1.5}"${complete?` filter="url(#fg2)"`:''}/>`);
+    const sym=TAG_SYM[tag]||'◆';
+    const tc=complete?'#06080D':color;
+    lines.push(`<text x="${nx.toFixed(1)}" y="${(ny-2).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${tc}" font-size="${complete?15:13}" font-weight="900">${sym}</text>`);
+    lines.push(`<text x="${nx.toFixed(1)}" y="${(ny+8).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${complete?'#06080D':`rgba(${rgb},.55)`}" font-size="7.5" font-weight="800" font-family="monospace">${dc}/${N}</text>`);
+    const ly=ny+(complete?30:26);
+    lines.push(`<text x="${nx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="rgba(${rgb},.65)" font-size="9" font-weight="800" font-family="monospace" letter-spacing="1">${tag.toUpperCase()}</text>`);
+  });
+
+  // center hub
+  const pct=totalAll>0?totalDone/totalAll:0;
+  const circ=2*Math.PI*21;
+  lines.push(`<circle cx="${cx}" cy="${cy}" r="21" fill="rgba(0,8,16,.95)" stroke="rgba(0,240,255,.3)" stroke-width="1.5"/>`);
+  if(pct>0)lines.push(`<circle cx="${cx}" cy="${cy}" r="21" fill="none" stroke="rgba(0,240,255,.8)" stroke-width="2.5" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${(circ*(1-pct)).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})" filter="url(#fg)"/>`);
+  lines.push(`<text x="${cx}" y="${cy-3}" text-anchor="middle" dominant-baseline="middle" fill="rgba(0,240,255,.95)" font-size="11" font-weight="900" font-family="monospace">${totalDone}</text>`);
+  lines.push(`<text x="${cx}" y="${cy+6}" text-anchor="middle" dominant-baseline="middle" fill="rgba(0,240,255,.4)" font-size="7" font-weight="700" font-family="monospace">/${totalAll}</text>`);
+  lines.push('</svg>');
+  container.innerHTML=lines.join('');
+}
+
+function createBurst(type,svgX,svgY,color){
+  const svg=document.querySelector('#skill-tree-svg svg');if(!svg)return;
+  const r=svg.getBoundingClientRect();
+  const sx=r.left+svgX*(r.width/360);
+  const sy=r.top+svgY*(r.height/260);
+  const el=document.createElement('div');
+  el.className=`skill-burst ${type}`;
+  el.style.cssText=`left:${sx}px;top:${sy}px;--c:${color}`;
+  document.body.appendChild(el);
+  el.addEventListener('animationend',()=>el.remove(),{once:true});
+}
+
+function burstNode(tag){
+  const svg=document.querySelector('#skill-tree-svg svg');if(!svg)return;
+  const node=svg.querySelector(`#node-${tag}`);if(!node)return;
+  const r=svg.getBoundingClientRect();
+  const scale=r.width/360;
+  const nx=parseFloat(node.getAttribute('cx'))*scale+r.left;
+  const ny=parseFloat(node.getAttribute('cy'))*scale+r.top;
+  const color=tagColor(tag);
+  // multiple rings
+  for(let i=0;i<3;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className='skill-burst node-ring';
+      el.style.cssText=`left:${nx}px;top:${ny}px;--c:${color};animation-delay:${i*0.12}s`;
+      document.body.appendChild(el);
+      el.addEventListener('animationend',()=>el.remove(),{once:true});
+    },i*80);
+  }
+  // particles
+  for(let i=0;i<8;i++){
+    const a=(i/8)*2*Math.PI;
+    const d=70+Math.random()*50;
+    const el=document.createElement('div');
+    el.className='skill-burst particle';
+    el.style.cssText=`left:${nx}px;top:${ny}px;--c:${color};--tx:${(Math.cos(a)*d).toFixed(0)}px;--ty:${(Math.sin(a)*d).toFixed(0)}px;animation-delay:${Math.random()*0.1}s`;
+    document.body.appendChild(el);
+    el.addEventListener('animationend',()=>el.remove(),{once:true});
+  }
+  // screen flash
+  const fl=document.createElement('div');
+  fl.className='skill-burst flash';fl.style.cssText=`left:${nx}px;top:${ny}px;--c:${color}`;
+  document.body.appendChild(fl);fl.addEventListener('animationend',()=>fl.remove(),{once:true});
+}
+
 /* ═══════ RENDER ═══════ */
 function renderAll(){
   renderHeader();render66Bar();renderAsset();renderGemsAndContracts();
@@ -950,14 +1103,8 @@ function renderGemsAndContracts(){
   document.getElementById('mot-sub').textContent=mot.sub;
   const mc=document.getElementById('mot-card');mc.className='mot-card'+(mot.cls?' '+mot.cls:'');
 
-  // Gems
-  const gr=document.getElementById('gems-row');gr.innerHTML='';
-  aq.forEach(q=>{
-    const isDone=done.includes(q.idx);
-    const gem=document.createElement('div');gem.className='gem'+(isDone?' done':'');
-    gem.onclick=()=>{const el=document.querySelector(`#q-list .q-item[data-idx="${q.idx}"]`);if(el)el.click();};
-    gr.appendChild(gem);
-  });
+  // Skill Tree (replaces gems)
+  renderSkillTree();
 
   document.getElementById('gem-done-txt').textContent=`${doneCount}/${aq.length}`;
   document.getElementById('gem-xp-txt').textContent=todayXP;
@@ -1183,18 +1330,24 @@ function toggleQ(idx,el,rippleX,rippleY){
     DB.stats.totalXP=(DB.stats.totalXP||0)+q.xp;
     el.classList.add('done');el.querySelector('.q-chk').textContent='▲';
     el.classList.add('newly-done');setTimeout(()=>el.classList.remove('newly-done'),300);
-    const gems=document.getElementById('gems-row').children;
-    const aq=activeQ();const gemIdx=aq.findIndex(x=>x.idx===idx);
-    if(gems[gemIdx]){gems[gemIdx].classList.add('just-done');setTimeout(()=>gems[gemIdx].classList.remove('just-done'),400);}
     const hd=DB.stats.habitDone||{};hd[q.name]=(hd[q.name]||0)+1;DB.stats.habitDone=hd;
   }
   const aq=activeQ();
+  // 태그별 완료 상태 (렌더 전 체크)
+  const tagBefore={};
+  if(wasUnchecked){
+    (q.tags||[]).forEach(t=>{
+      const tq=aq.filter(x=>x.tags?.includes(t));
+      const prevDone=DB.daily[today].done.filter(i=>tq.some(x=>x.idx===i)).length-(wasUnchecked?1:0);
+      tagBefore[t]={prevDone,total:tq.length};
+    });
+  }
   const justAllDone=!DB.daily[today].allDone&&DB.daily[today].done.filter(i=>aq.some(q=>q.idx===i)).length===aq.length;
   DB.daily[today].allDone=DB.daily[today].done.filter(i=>aq.some(q=>q.idx===i)).length===aq.length;
   if(DB.daily[today].allDone)DB.stats.perfectDays=(DB.stats.perfectDays||0)+1;
   recalcLevel();if(DB.stats.level>prevLv)showLevelUp(DB.stats.level);
   checkBadges();saveDB();renderGemsAndContracts();renderRoutines();
-  // 렌더 후 새 엘리먼트에 flash + ripple 적용
+  // 렌더 후 새 엘리먼트에 flash + ripple
   const freshEl=document.querySelector(`.q-item[data-idx="${idx}"]`);
   if(freshEl){
     if(wasUnchecked){freshEl.classList.add('flash');setTimeout(()=>freshEl.classList.remove('flash'),450);}
@@ -1204,13 +1357,28 @@ function toggleQ(idx,el,rippleX,rippleY){
       freshEl.appendChild(r);setTimeout(()=>r.remove(),500);
     }
   }
-  if(justAllDone){
+  // pip burst + node complete burst
+  if(wasUnchecked){
     setTimeout(()=>{
-      const gems=document.getElementById('gems-row').children;
-      Array.from(gems).forEach((g,i)=>setTimeout(()=>{
-        g.classList.add('wave');setTimeout(()=>g.classList.remove('wave'),550);
-      },i*70));
-    },100);
+      const svg=document.querySelector('#skill-tree-svg svg');
+      (q.tags||[]).forEach(t=>{
+        const tq=aq.filter(x=>x.tags?.includes(t));
+        const nowDone=DB.daily[today].done.filter(i=>tq.some(x=>x.idx===i)).length;
+        const pipEl=svg?.querySelector(`#pip-${t.replace(/\s/g,'_')}-${nowDone}`);
+        if(pipEl){
+          const r=svg.getBoundingClientRect();
+          const sc=r.width/360;
+          createBurst('pip',parseFloat(pipEl.getAttribute('cx'))*sc+r.left-r.left,parseFloat(pipEl.getAttribute('cy')));
+          // actual screen coords
+          const sx=parseFloat(pipEl.getAttribute('cx'))*sc+r.left;
+          const sy=parseFloat(pipEl.getAttribute('cy'))*(r.height/260)+r.top;
+          const el2=document.createElement('div');el2.className='skill-burst pip';
+          el2.style.cssText=`left:${sx}px;top:${sy}px;--c:${tagColor(t)}`;
+          document.body.appendChild(el2);el2.addEventListener('animationend',()=>el2.remove(),{once:true});
+        }
+        if(nowDone>=tq.length)setTimeout(()=>burstNode(t),200);
+      });
+    },80);
   }
   if(document.getElementById('s-record').classList.contains('active'))renderRecord();
   renderMe();
