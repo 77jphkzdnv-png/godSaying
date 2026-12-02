@@ -774,13 +774,22 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
 <script>
 /* ═══════ ICON HELPER ═══════ */
 function mkIcon(name,size=24,color='currentColor'){
-  const p=name.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join('');
-  const def=window.lucide?.[p];
-  const base=`xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"`;
-  if(!def)return `<svg ${base}><rect x="3" y="3" width="18" height="18" rx="3"/></svg>`;
-  const[,,children]=def;
-  return `<svg ${base}>${children.map(([t,ca])=>`<${t} ${Object.entries(ca).map(([k,v])=>`${k}="${v}"`).join(' ')}/>`).join('')}</svg>`;
+  try{
+    const p=name.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join('');
+    const def=window.lucide?.[p];
+    if(!def)return _fbIcon(size,color);
+    if(typeof def==='function'){
+      /* Lucide JS UMD: icons are functions that return SVGSVGElement */
+      const el=def({width:size,height:size,stroke:color,'stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});
+      return el?.outerHTML||_fbIcon(size,color);
+    }
+    /* Legacy data-array format */
+    const[,,ch]=def;
+    const a=`xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"`;
+    return `<svg ${a}>${ch.map(([t,ca])=>`<${t} ${Object.entries(ca).map(([k,v])=>`${k}="${v}"`).join(' ')}/>`).join('')}</svg>`;
+  }catch(e){return _fbIcon(size,color);}
 }
+function _fbIcon(s,c){return `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/></svg>`;}
 
 /* ═══════ CONSTANTS ═══════ */
 const SUPABASE_URL='https://xwathhnnjtevzludrhxu.supabase.co';
