@@ -401,9 +401,9 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
 .toast.show{box-shadow:0 0 24px rgba(0,240,255,.35),0 4px 20px rgba(0,0,0,.5)}
 .toast.bonus.show{box-shadow:0 0 24px rgba(255,229,0,.4),0 4px 20px rgba(0,0,0,.5)}
 /* ═ TODAY SNAP PAGES ═ */
-#s-today{padding-bottom:0;scroll-snap-type:y mandatory}
-.today-hero{height:100%;scroll-snap-align:start;display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
-.today-quests{min-height:100%;scroll-snap-align:start;flex-shrink:0;padding-bottom:48px}
+#s-today{padding-bottom:0;scroll-snap-type:y mandatory;display:flex;flex-direction:column}
+.today-hero{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;overflow:hidden}
+.today-quests{flex:0 0 auto;min-height:100%;scroll-snap-align:start;padding-bottom:48px}
 /* hero grade big display */
 .hero-grade-row{display:flex;align-items:center;gap:14px;padding:6px 20px 4px}
 .hero-grade-icon-big{line-height:0;filter:drop-shadow(0 0 20px var(--cy))}
@@ -775,10 +775,11 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
 /* ═══════ ICON HELPER ═══════ */
 function mkIcon(name,size=24,color='currentColor'){
   const p=name.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join('');
-  const def=window.lucide?.[p];if(!def)return '';
+  const def=window.lucide?.[p];
+  const base=`xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"`;
+  if(!def)return `<svg ${base}><rect x="3" y="3" width="18" height="18" rx="3"/></svg>`;
   const[,,children]=def;
-  const a=`xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"`;
-  return `<svg ${a}>${children.map(([t,ca])=>`<${t} ${Object.entries(ca).map(([k,v])=>`${k}="${v}"`).join(' ')}/>`).join('')}</svg>`;
+  return `<svg ${base}>${children.map(([t,ca])=>`<${t} ${Object.entries(ca).map(([k,v])=>`${k}="${v}"`).join(' ')}/>`).join('')}</svg>`;
 }
 
 /* ═══════ CONSTANTS ═══════ */
