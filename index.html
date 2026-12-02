@@ -322,7 +322,8 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
 @keyframes lu-bg-pulse{0%,100%{background:rgba(0,0,0,.92)}50%{background:rgba(0,20,30,.97)}}
 .levelup-overlay.show{animation:lu-bg-pulse 2s ease infinite}
 @keyframes lu-pop{0%{transform:scale(.2) rotate(-15deg);opacity:0}50%{transform:scale(1.25) rotate(5deg)}70%{transform:scale(.95) rotate(-2deg)}100%{transform:scale(1) rotate(0);opacity:1}}
-.lu-emoji{font-size:80px;animation:lu-pop .7s cubic-bezier(.4,0,.2,1) both;filter:drop-shadow(0 0 32px var(--cy))}
+.lu-emoji{line-height:0;animation:lu-pop .7s cubic-bezier(.4,0,.2,1) both;filter:drop-shadow(0 0 32px var(--cy))}
+.lu-emoji svg{display:block;width:80px;height:80px}
 @keyframes lu-title-in{0%{opacity:0;transform:translateY(20px) scale(.9)}100%{opacity:1;transform:translateY(0) scale(1)}}
 .lu-title{font-size:28px;font-weight:900;color:var(--cy);text-align:center;text-shadow:0 0 30px rgba(0,240,255,.7),0 0 60px rgba(0,240,255,.3);letter-spacing:-1px;animation:lu-title-in .5s .3s cubic-bezier(.4,0,.2,1) both}
 .lu-sub{font-size:12px;color:var(--t2);text-align:center;letter-spacing:1px;text-transform:uppercase;animation:lu-title-in .5s .5s ease both}
@@ -405,7 +406,8 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
 .today-quests{min-height:100%;scroll-snap-align:start;flex-shrink:0;padding-bottom:48px}
 /* hero grade big display */
 .hero-grade-row{display:flex;align-items:center;gap:14px;padding:6px 20px 4px}
-.hero-grade-icon-big{font-size:56px;line-height:1;filter:drop-shadow(0 0 20px var(--cy))}
+.hero-grade-icon-big{line-height:0;filter:drop-shadow(0 0 20px var(--cy))}
+.hero-grade-icon-big svg{display:block;width:56px;height:56px}
 .hero-grade-mid{display:flex;flex-direction:column;gap:0}
 .hero-lv-num{font-size:68px;font-weight:900;color:var(--cy);line-height:.88;letter-spacing:-3px;text-shadow:0 0 40px rgba(0,240,255,.5),0 0 80px rgba(0,240,255,.2)}
 .hero-lv-name{font-size:13px;font-weight:900;letter-spacing:3px;text-transform:uppercase;color:var(--t1);opacity:.85;margin-top:3px}
@@ -770,33 +772,42 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
 </div>
 
 <script>
+/* ═══════ ICON HELPER ═══════ */
+function mkIcon(name,size=24,color='currentColor'){
+  const p=name.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join('');
+  const def=window.lucide?.[p];if(!def)return '';
+  const[,,children]=def;
+  const a=`xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"`;
+  return `<svg ${a}>${children.map(([t,ca])=>`<${t} ${Object.entries(ca).map(([k,v])=>`${k}="${v}"`).join(' ')}/>`).join('')}</svg>`;
+}
+
 /* ═══════ CONSTANTS ═══════ */
 const SUPABASE_URL='https://xwathhnnjtevzludrhxu.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh3YXRoaG5uanRldnpsdWRyaHh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NTg1NDAsImV4cCI6MjExMTMzNDU0MH0.3Kffap5xucvM9yf5gSQfWTcYnHUhW23LQcJLLesAXo4';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const LEVELS=[
-  {name:'NEWBIE',       icon:'🔌',xp:0},      // Day 0
-  {name:'NETRUNNER',    icon:'💻',xp:225},     // Day 1
-  {name:'STREET KID',   icon:'🏙️',xp:500},    // Day 2-3
-  {name:'TECHIE',       icon:'🔧',xp:800},     // Day 3-4
-  {name:'SOLO',         icon:'⚔️',xp:1200},    // Day 5-6
-  {name:'FIXER',        icon:'🤝',xp:1700},    // Day 7-8
-  {name:'NOMAD',        icon:'🛣️',xp:2300},    // Day 10-11
-  {name:'RIPPER',       icon:'🧬',xp:3000},    // Day 13-14
-  {name:'CHROME',       icon:'💉',xp:3800},    // Day 17-18
-  {name:'NETDIVER',     icon:'🌐',xp:4700},    // Day 20-21
-  {name:'HARDWIRE',     icon:'🛡️',xp:5700},    // Day 25-26
-  {name:'EDGERUNNER',   icon:'⚡',xp:6800},    // Day 30 ← 절반
-  {name:'GHOST',        icon:'👻',xp:8000},    // Day 35-36
-  {name:'ORACLE',       icon:'🔮',xp:9300},    // Day 41-42
-  {name:'PHANTOM',      icon:'👁️',xp:10700},   // Day 47-48
-  {name:'DARKRUNNER',   icon:'🌑',xp:11800},   // Day 52-53
-  {name:'REAPER',       icon:'☠️',xp:12700},   // Day 56-57
-  {name:'WARLOCK',      icon:'🔱',xp:13500},   // Day 60
-  {name:'ASCENDANT',    icon:'🌟',xp:14000},   // Day 62
-  {name:'LEGEND',       icon:'👑',xp:14300},   // Day 63-64
-  {name:'TRANSCENDENT', icon:'🌌',xp:14600},   // Day 64-65
-  {name:'MYTHIC',       icon:'⭐',xp:14850},   // Day 66 완주
+  {name:'NEWBIE',       icon:'radio',          xp:0},
+  {name:'NETRUNNER',    icon:'monitor',        xp:225},
+  {name:'STREET KID',   icon:'map-pin',        xp:500},
+  {name:'TECHIE',       icon:'wrench',         xp:800},
+  {name:'SOLO',         icon:'crosshair',      xp:1200},
+  {name:'FIXER',        icon:'link-2',         xp:1700},
+  {name:'NOMAD',        icon:'compass',        xp:2300},
+  {name:'RIPPER',       icon:'scissors',       xp:3000},
+  {name:'CHROME',       icon:'cpu',            xp:3800},
+  {name:'NETDIVER',     icon:'globe',          xp:4700},
+  {name:'HARDWIRE',     icon:'shield',         xp:5700},
+  {name:'EDGERUNNER',   icon:'zap',            xp:6800},
+  {name:'GHOST',        icon:'eye-off',        xp:8000},
+  {name:'ORACLE',       icon:'eye',            xp:9300},
+  {name:'PHANTOM',      icon:'scan',           xp:10700},
+  {name:'DARKRUNNER',   icon:'moon',           xp:11800},
+  {name:'REAPER',       icon:'circle-x',       xp:12700},
+  {name:'WARLOCK',      icon:'triangle-alert', xp:13500},
+  {name:'ASCENDANT',    icon:'star',           xp:14000},
+  {name:'LEGEND',       icon:'crown',          xp:14300},
+  {name:'TRANSCENDENT', icon:'hexagon',        xp:14600},
+  {name:'MYTHIC',       icon:'award',          xp:14850},
 ];
 const BADGES=[
   {id:'b1',ic:'🌐',nm:'FIRST RUN',   cond:s=>s.totalMissions>=1},
@@ -1104,7 +1115,7 @@ function renderHeader(){
   document.getElementById('today-date').textContent=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${days[d.getDay()]}`;
   const lv=LEVELS[DB.stats.level]||LEVELS[0];
   document.getElementById('lv-badge-txt').textContent=lv.name;
-  document.getElementById('lv-grade-icon').textContent=lv.icon;
+  document.getElementById('lv-grade-icon').innerHTML=mkIcon(lv.icon,56,'var(--cy)');
   document.getElementById('lv-grade-num').textContent=`GR.${DB.stats.level+1}`;
   const hm=DB.user.hardMode;
   document.getElementById('cb-text').textContent=hm?'CHROME MODE // ACTIVE':'CHROME MODE // OFF';
@@ -1127,7 +1138,7 @@ function render66Bar(){
 
 function showCompletion(){
   const lv=LEVELS[DB.stats.level]||LEVELS[0];
-  document.getElementById('co-grade').textContent=`${lv.icon} ${lv.name}`;
+  document.getElementById('co-grade').innerHTML=mkIcon(lv.icon,20,'var(--cy)')+' '+lv.name;
   document.getElementById('co-rep').textContent=DB.stats.totalXP||0;
   document.getElementById('co-missions').textContent=DB.stats.totalMissions||0;
   document.getElementById('complete-overlay').classList.add('show');
@@ -1143,7 +1154,7 @@ function renderAsset(){
   document.getElementById('asset-left').textContent=(a.goal-a.current)>0?`${(a.goal-a.current).toFixed(1)}억 남음`:'TARGET REACHED ✓';
 }
 
-function renderGemsAndContracts(){
+function renderGemsAndContracts(skipTree=false){
   const aq=activeQ();const done=todayDone();
   const doneAQ=done.filter(i=>aq.some(q=>q.idx===i));
   const doneCount=doneAQ.length;
@@ -1157,7 +1168,7 @@ function renderGemsAndContracts(){
   const mc=document.getElementById('mot-card');mc.className='mot-card'+(mot.cls?' '+mot.cls:'');
 
   // Skill Tree (replaces gems)
-  renderSkillTree();
+  if(!skipTree)renderSkillTree();
 
   document.getElementById('gem-done-txt').textContent=`${doneCount}/${aq.length}`;
   document.getElementById('gem-xp-txt').textContent=todayXP;
@@ -1236,7 +1247,7 @@ function renderRecord(){
   const s=DB.stats;const lv=LEVELS[s.level]||LEVELS[0];const nextLv=LEVELS[s.level+1];
   const xpForThis=lv.xp;const xpForNext=nextLv?nextLv.xp:lv.xp+99999;
   const pct=Math.min((s.totalXP-xpForThis)/(xpForNext-xpForThis)*100,100);
-  document.getElementById('rec-lv-name').textContent=`${lv.icon} ${lv.name}`;
+  document.getElementById('rec-lv-name').innerHTML=mkIcon(lv.icon,16,'var(--cy)')+' '+lv.name;
   document.getElementById('rec-lv-num').textContent=s.level+1;
   document.getElementById('xpbar-fill').style.width=pct+'%';
   document.getElementById('xp-cur-txt').textContent=`${s.totalXP} REP`;
@@ -1252,7 +1263,7 @@ function renderRecord(){
   LEVELS.forEach((l,i)=>{
     const done=i<s.level,cur=i===s.level;
     const style=done?'background:var(--cy);font-size:12px':cur?'background:var(--s2);font-size:14px;border:1px solid var(--cy)':'background:var(--s1);font-size:14px;border:1px solid var(--bd)';
-    rm.innerHTML+=`<div style="display:flex;flex-direction:column;align-items:center;gap:3px;min-width:46px"><div style="width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;${style};color:${done?'#06080D':'var(--t1)'}">${done?'✓':l.icon}</div><div style="font-size:7px;color:${done||cur?'var(--cy)':'var(--t2)'};font-weight:800;text-align:center;letter-spacing:.5px">${l.name.split(' ')[0]}</div></div>`;
+    rm.innerHTML+=`<div style="display:flex;flex-direction:column;align-items:center;gap:3px;min-width:46px"><div style="width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;${style};color:${done?'#06080D':'var(--t1)'}">${done?'✓':mkIcon(l.icon,14,cur?'var(--cy)':'var(--t2)')}</div><div style="font-size:7px;color:${done||cur?'var(--cy)':'var(--t2)'};font-weight:800;text-align:center;letter-spacing:.5px">${l.name.split(' ')[0]}</div></div>`;
     if(i<LEVELS.length-1)rm.innerHTML+=`<div style="flex:1;height:1px;background:${i<s.level?'var(--cy)':'var(--s2)'};min-width:8px;margin-bottom:12px"></div>`;
   });
   // Heatmap
@@ -1399,47 +1410,46 @@ function toggleQ(idx,el,rippleX,rippleY){
   DB.daily[today].allDone=DB.daily[today].done.filter(i=>aq.some(q=>q.idx===i)).length===aq.length;
   if(DB.daily[today].allDone)DB.stats.perfectDays=(DB.stats.perfectDays||0)+1;
   recalcLevel();if(DB.stats.level>prevLv)showLevelUp(DB.stats.level);
-  checkBadges();saveDB();renderGemsAndContracts();renderRoutines();
+  checkBadges();saveDB();
+  renderGemsAndContracts(wasUnchecked); // 체크 시 트리 렌더 지연
+  renderRoutines();
   // 렌더 후 새 엘리먼트에 flash + ripple
   const freshEl=document.querySelector(`.q-item[data-idx="${idx}"]`);
   if(freshEl){
     if(wasUnchecked){freshEl.classList.add('flash');setTimeout(()=>freshEl.classList.remove('flash'),450);}
     if(rippleX!==undefined){
-      const r=document.createElement('span');r.className='ripple';
-      r.style.left=rippleX+'px';r.style.top=rippleY+'px';
-      freshEl.appendChild(r);setTimeout(()=>r.remove(),500);
+      const rr=document.createElement('span');rr.className='ripple';
+      rr.style.left=rippleX+'px';rr.style.top=rippleY+'px';
+      freshEl.appendChild(rr);setTimeout(()=>rr.remove(),500);
     }
-  }
-  // pip burst + node complete burst
-  if(wasUnchecked){
-    setTimeout(()=>{
-      const svg=document.querySelector('#skill-tree-svg svg');
-      (q.tags||[]).forEach(t=>{
-        const tq=aq.filter(x=>x.tags?.includes(t));
-        const nowDone=DB.daily[today].done.filter(i=>tq.some(x=>x.idx===i)).length;
-        const pipEl=svg?.querySelector(`#pip-${t.replace(/\s/g,'_')}-${nowDone}`);
-        if(pipEl){
-          const r=svg.getBoundingClientRect();
-          const sc=r.width/360;const scY=r.height/320;
-          createBurst('pip',parseFloat(pipEl.getAttribute('cx'))*sc+r.left-r.left,parseFloat(pipEl.getAttribute('cy')));
-          // actual screen coords
-          const sx=parseFloat(pipEl.getAttribute('cx'))*sc+r.left;
-          const sy=parseFloat(pipEl.getAttribute('cy'))*scY+r.top;
-          const el2=document.createElement('div');el2.className='skill-burst pip';
-          el2.style.cssText=`left:${sx}px;top:${sy}px;--c:${tagColor(t)}`;
-          document.body.appendChild(el2);el2.addEventListener('animationend',()=>el2.remove(),{once:true});
-        }
-        if(nowDone>=tq.length)setTimeout(()=>burstNode(t),200);
-      });
-    },80);
   }
   if(document.getElementById('s-record').classList.contains('active'))renderRecord();
   renderMe();
-  // 체크 완료 시 스킬트리(Hero)로 포커스
   if(wasUnchecked){
+    // 1) 즉시 hero로 스크롤
+    document.getElementById('s-today').scrollTo({top:0,behavior:'smooth'});
+    // 2) 스크롤 도착 후 트리 업데이트 + 버스트 (실시간으로 보임)
     setTimeout(()=>{
-      document.getElementById('s-today').scrollTo({top:0,behavior:'smooth'});
-    },350);
+      renderSkillTree();
+      setTimeout(()=>{
+        const svg=document.querySelector('#skill-tree-svg svg');
+        (q.tags||[]).forEach(t=>{
+          const tq=aq.filter(x=>x.tags?.includes(t));
+          const nowDone=DB.daily[today].done.filter(i=>tq.some(x=>x.idx===i)).length;
+          const pipEl=svg?.querySelector(`#pip-${t.replace(/\s/g,'_')}-${nowDone}`);
+          if(pipEl){
+            const rsvg=svg.getBoundingClientRect();
+            const sc=rsvg.width/360;const scY=rsvg.height/320;
+            const sx=parseFloat(pipEl.getAttribute('cx'))*sc+rsvg.left;
+            const sy=parseFloat(pipEl.getAttribute('cy'))*scY+rsvg.top;
+            const pe=document.createElement('div');pe.className='skill-burst pip';
+            pe.style.cssText=`left:${sx}px;top:${sy}px;--c:${tagColor(t)}`;
+            document.body.appendChild(pe);pe.addEventListener('animationend',()=>pe.remove(),{once:true});
+          }
+          if(nowDone>=tq.length)setTimeout(()=>burstNode(t),200);
+        });
+      },80);
+    },480);
   }
 }
 
@@ -1577,7 +1587,7 @@ function showToast(msg,bonus=false){
 }
 function showLevelUp(lvIdx){
   const lv=LEVELS[lvIdx]||LEVELS[0];
-  document.getElementById('lu-emoji').textContent=lv.icon;
+  document.getElementById('lu-emoji').innerHTML=mkIcon(lv.icon,80,'var(--cy)');
   document.getElementById('lu-title').textContent=`GRADE UP // ${lv.name}`;
   document.getElementById('lu-sub').textContent='NEW GRADE UNLOCKED';
   document.getElementById('lu-overlay').classList.add('show');
