@@ -388,6 +388,31 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
 /* TOAST GLOW */
 .toast.show{box-shadow:0 0 24px rgba(0,240,255,.35),0 4px 20px rgba(0,0,0,.5)}
 .toast.bonus.show{box-shadow:0 0 24px rgba(255,229,0,.4),0 4px 20px rgba(0,0,0,.5)}
+/* ═ TODAY SNAP PAGES ═ */
+#s-today{padding-bottom:0;scroll-snap-type:y mandatory}
+.today-hero{height:100%;scroll-snap-align:start;display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+.today-quests{min-height:100%;scroll-snap-align:start;flex-shrink:0;padding-bottom:48px}
+/* hero grade big display */
+.hero-grade-row{display:flex;align-items:center;gap:14px;padding:6px 20px 4px}
+.hero-grade-icon-big{font-size:56px;line-height:1;filter:drop-shadow(0 0 20px var(--cy))}
+.hero-grade-mid{display:flex;flex-direction:column;gap:0}
+.hero-lv-num{font-size:68px;font-weight:900;color:var(--cy);line-height:.88;font-family:'Courier New',monospace;letter-spacing:-3px;text-shadow:0 0 40px rgba(0,240,255,.5),0 0 80px rgba(0,240,255,.2)}
+.hero-lv-name{font-size:13px;font-weight:900;letter-spacing:3px;text-transform:uppercase;color:var(--t1);opacity:.85;margin-top:3px}
+/* hero stats big row */
+.hero-stats-row{display:flex;justify-content:space-around;align-items:center;padding:10px 0;margin:6px 16px 0;background:var(--s1);border-radius:8px;border:1px solid var(--bd);flex-shrink:0}
+.hero-stat{text-align:center;padding:0 8px}
+.hero-stat-num{font-size:30px;font-weight:900;font-family:'Courier New',monospace;line-height:1}
+.hero-stat-lbl{font-size:9px;font-weight:700;letter-spacing:1.5px;color:var(--t2);text-transform:uppercase;margin-top:2px}
+.hero-stat-sep{width:1px;height:38px;background:var(--bd)}
+/* skill tree fills remaining hero space */
+.today-hero .skill-tree-section{flex:1;padding:6px 0 0;min-height:0;display:flex;flex-direction:column;align-items:center}
+.today-hero #skill-tree-svg{flex:1;width:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+/* scroll hint */
+.scroll-hint{flex-shrink:0;text-align:center;font-size:9px;color:var(--cy);letter-spacing:3px;padding:4px 0 8px;text-transform:uppercase;animation:hint-pulse 2.2s ease-in-out infinite}
+@keyframes hint-pulse{0%,100%{opacity:.2;transform:translateY(0)}55%{opacity:.65;transform:translateY(3px)}}
+/* quests page padding */
+.today-quests>.mot-card{margin-top:16px}
+
 /* iPhone full-screen PWA */
 @media(max-width:430px){
   body{padding:0;align-items:flex-start;background:var(--bg)}
@@ -399,6 +424,9 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
   .bnav{height:calc(62px + env(safe-area-inset-bottom));padding-top:8px;padding-bottom:env(safe-area-inset-bottom)}
   .bnav-ic{font-size:24px}
   .bnav-lbl{font-size:10px}
+
+  /* quest mgmt 뒤로가기 safe area */
+  .qmgmt-nav{height:calc(52px + env(safe-area-inset-top));padding-top:calc(10px + env(safe-area-inset-top))}
 
   /* 헤더 HUD */
   .today-head{padding:16px 20px 0}
@@ -529,70 +557,83 @@ body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#0018
   <div class="screens">
     <!-- ★ TODAY -->
     <div id="s-today" class="screen active">
-      <div class="today-head">
-        <div class="today-left">
-          <div class="greet" id="greet-txt">MIDDAY</div>
-          <div class="today-date-txt" id="today-date">-</div>
-        </div>
-        <div class="hud-grade">
-          <div class="hud-grade-icon" id="lv-grade-icon">⚡</div>
-          <div class="hud-grade-info">
-            <div class="grade-txt" id="lv-badge-txt">NEWBIE</div>
-            <div class="hud-grade-num" id="lv-grade-num">GR.1</div>
+
+      <!-- PAGE 1: HERO (STATUS + SKILL TREE) -->
+      <div class="today-hero" id="today-hero">
+        <div class="today-head">
+          <div class="today-left">
+            <div class="greet" id="greet-txt">MIDDAY</div>
+            <div class="today-date-txt" id="today-date">-</div>
           </div>
         </div>
-      </div>
-      <div class="hud-scan"></div>
+        <div class="hud-scan"></div>
 
-      <!-- 동기부여 (슬림) -->
-      <div class="mot-card" id="mot-card">
-        <div class="mot-emoji" id="mot-emoji">⚡</div>
-        <span class="mot-title" id="mot-title">SYSTEM READY</span>
-        <span class="mot-sep">·</span>
-        <span class="mot-sub" id="mot-sub">AWAITING FIRST CONTRACT</span>
+        <!-- 초대형 등급 표시 -->
+        <div class="hero-grade-row">
+          <div class="hero-grade-icon-big" id="lv-grade-icon">⚡</div>
+          <div class="hero-grade-mid">
+            <div class="hero-lv-num" id="lv-grade-num">GR.1</div>
+            <div class="hero-lv-name" id="lv-badge-txt">NEWBIE</div>
+          </div>
+        </div>
+
+        <!-- 초대형 스탯 -->
+        <div class="hero-stats-row">
+          <div class="hero-stat"><div class="hero-stat-num n-ye" id="stat-streak">0</div><div class="hero-stat-lbl">STREAK</div></div>
+          <div class="hero-stat-sep"></div>
+          <div class="hero-stat"><div class="hero-stat-num n-mg" id="stat-xp">0</div><div class="hero-stat-lbl">REP</div></div>
+          <div class="hero-stat-sep"></div>
+          <div class="hero-stat"><div class="hero-stat-num n-cy" id="stat-done">0</div><div class="hero-stat-lbl">TODAY</div></div>
+        </div>
+
+        <!-- 스킬트리 (flex:1 채움) -->
+        <div class="skill-tree-section">
+          <div id="skill-tree-svg"></div>
+          <div class="gem-stats"><span id="gem-done-txt">0/0</span><span class="gem-sep">·</span><span><span class="hi" id="gem-xp-txt">0</span> REP</span></div>
+        </div>
+
+        <!-- 66일 바 -->
+        <div class="day66-wrap" style="margin:0 16px 0">
+          <div class="d66-top"><span class="d66-label">EDGE RUN PROTOCOL</span><span class="d66-daynum" id="d66-daynum">DAY 1 / 66</span></div>
+          <div class="d66-track"><div class="d66-fill" id="d66-fill" style="width:1.5%"></div></div>
+          <div class="d66-labels"><span class="d66-pct" id="d66-pct">1.5%</span><span class="d66-remain" id="d66-remain">65 DAYS LEFT</span></div>
+        </div>
+
+        <!-- 스크롤 힌트 -->
+        <div class="scroll-hint">▾ &nbsp;CONTRACTS&nbsp; ▾</div>
       </div>
 
-      <!-- 스킬트리 웹 -->
-      <div class="skill-tree-section">
-        <div id="skill-tree-svg"></div>
-        <div class="gem-stats"><span id="gem-done-txt">0/0</span><span class="gem-sep">·</span><span><span class="hi" id="gem-xp-txt">0</span> REP</span></div>
+      <!-- PAGE 2: QUESTS -->
+      <div class="today-quests">
+        <!-- 동기부여 (슬림) -->
+        <div class="mot-card" id="mot-card">
+          <div class="mot-emoji" id="mot-emoji">⚡</div>
+          <span class="mot-title" id="mot-title">SYSTEM READY</span>
+          <span class="mot-sep">·</span>
+          <span class="mot-sub" id="mot-sub">AWAITING FIRST CONTRACT</span>
+        </div>
+
+        <!-- CHROME MODE (컴팩트) -->
+        <div class="chrome-compact" id="chrome-banner" onclick="toggleHardMode()" style="margin-top:8px">
+          <div class="cb-dot"></div>
+          <span class="cb-text" id="cb-text">CHROME MODE // ACTIVE</span>
+          <span class="cb-sub" id="cb-sub">FAIL → STREAK WIPED</span>
+        </div>
+
+        <!-- CONTRACTS -->
+        <div class="sec-row"><span class="sec-title">DAILY CONTRACTS</span><span class="sec-action" onclick="openQuestMgmt()">MANAGE</span></div>
+        <div class="q-list" id="q-list"></div>
+
+        <!-- TEMP TASKS -->
+        <div class="sec-row"><span class="sec-title">TODAY ONLY</span><span class="sec-action" id="temp-toggle-btn" onclick="toggleTempSection()">+</span></div>
+        <div id="temp-list"></div>
+        <div class="temp-add" id="temp-add" style="display:none">
+          <input class="temp-input" id="temp-input" placeholder="오늘만 할 것 입력..." onkeydown="if(event.key==='Enter')submitTemp()">
+          <button class="temp-submit" onclick="submitTemp()">ADD</button>
+        </div>
       </div>
+
       <div id="gems-row" style="display:none"></div>
-
-      <!-- 66일 -->
-      <div class="day66-wrap">
-        <div class="d66-top"><span class="d66-label">EDGE RUN PROTOCOL</span><span class="d66-daynum" id="d66-daynum">DAY 1 / 66</span></div>
-        <div class="d66-track"><div class="d66-fill" id="d66-fill" style="width:1.5%"></div></div>
-        <div class="d66-labels"><span class="d66-pct" id="d66-pct">1.5%</span><span class="d66-remain" id="d66-remain">65 DAYS LEFT</span></div>
-      </div>
-
-      <!-- STRIP -->
-      <div class="strip">
-        <div class="strip-item"><div class="strip-num n-cy" id="stat-streak">0</div><div class="strip-lbl">STREAK</div></div>
-        <div class="strip-div"></div>
-        <div class="strip-item"><div class="strip-num n-ye" id="stat-done">0</div><div class="strip-lbl">DONE</div></div>
-        <div class="strip-div"></div>
-        <div class="strip-item"><div class="strip-num n-mg" id="stat-xp">0</div><div class="strip-lbl">REP</div></div>
-      </div>
-
-      <!-- CHROME MODE (컴팩트) -->
-      <div class="chrome-compact" id="chrome-banner" onclick="toggleHardMode()">
-        <div class="cb-dot"></div>
-        <span class="cb-text" id="cb-text">CHROME MODE // ACTIVE</span>
-        <span class="cb-sub" id="cb-sub">FAIL → STREAK WIPED</span>
-      </div>
-
-      <!-- CONTRACTS -->
-      <div class="sec-row"><span class="sec-title">DAILY CONTRACTS</span><span class="sec-action" onclick="openQuestMgmt()">MANAGE</span></div>
-      <div class="q-list" id="q-list"></div>
-
-      <!-- TEMP TASKS -->
-      <div class="sec-row"><span class="sec-title">TODAY ONLY</span><span class="sec-action" id="temp-toggle-btn" onclick="toggleTempSection()">+</span></div>
-      <div id="temp-list"></div>
-      <div class="temp-add" id="temp-add" style="display:none">
-        <input class="temp-input" id="temp-input" placeholder="오늘만 할 것 입력..." onkeydown="if(event.key==='Enter')submitTemp()">
-        <button class="temp-submit" onclick="submitTemp()">ADD</button>
-      </div>
     </div>
 
     <!-- ★ ROUTINE -->
@@ -912,13 +953,13 @@ function renderSkillTree(){
   const tags=Object.entries(tagMap).filter(([,v])=>v.total>0);
   if(!tags.length){container.innerHTML='';return;}
 
-  const W=360,H=260,cx=W/2,cy=H/2,NDIST=118;
+  const W=360,H=320,cx=W/2,cy=H/2,NDIST=132;
   const totalDone=done.filter(i=>aq.some(q=>q.idx===i)).length;
   const totalAll=aq.length;
   const lines=[];
 
   // defs
-  lines.push(`<svg viewBox="0 0 ${W} ${H}" width="100%" style="overflow:visible"><defs>`);
+  lines.push(`<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="overflow:visible"><defs>`);
   lines.push(`<filter id="fg"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`);
   lines.push(`<filter id="fg2"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`);
   lines.push(`</defs>`);
@@ -986,7 +1027,7 @@ function createBurst(type,svgX,svgY,color){
   const svg=document.querySelector('#skill-tree-svg svg');if(!svg)return;
   const r=svg.getBoundingClientRect();
   const sx=r.left+svgX*(r.width/360);
-  const sy=r.top+svgY*(r.height/260);
+  const sy=r.top+svgY*(r.height/320);
   const el=document.createElement('div');
   el.className=`skill-burst ${type}`;
   el.style.cssText=`left:${sx}px;top:${sy}px;--c:${color}`;
@@ -998,9 +1039,9 @@ function burstNode(tag){
   const svg=document.querySelector('#skill-tree-svg svg');if(!svg)return;
   const node=svg.querySelector(`#node-${tag}`);if(!node)return;
   const r=svg.getBoundingClientRect();
-  const scale=r.width/360;
-  const nx=parseFloat(node.getAttribute('cx'))*scale+r.left;
-  const ny=parseFloat(node.getAttribute('cy'))*scale+r.top;
+  const scaleX=r.width/360,scaleY=r.height/320;
+  const nx=parseFloat(node.getAttribute('cx'))*scaleX+r.left;
+  const ny=parseFloat(node.getAttribute('cy'))*scaleY+r.top;
   const color=tagColor(tag);
   // multiple rings
   for(let i=0;i<3;i++){
@@ -1367,11 +1408,11 @@ function toggleQ(idx,el,rippleX,rippleY){
         const pipEl=svg?.querySelector(`#pip-${t.replace(/\s/g,'_')}-${nowDone}`);
         if(pipEl){
           const r=svg.getBoundingClientRect();
-          const sc=r.width/360;
+          const sc=r.width/360;const scY=r.height/320;
           createBurst('pip',parseFloat(pipEl.getAttribute('cx'))*sc+r.left-r.left,parseFloat(pipEl.getAttribute('cy')));
           // actual screen coords
           const sx=parseFloat(pipEl.getAttribute('cx'))*sc+r.left;
-          const sy=parseFloat(pipEl.getAttribute('cy'))*(r.height/260)+r.top;
+          const sy=parseFloat(pipEl.getAttribute('cy'))*scY+r.top;
           const el2=document.createElement('div');el2.className='skill-burst pip';
           el2.style.cssText=`left:${sx}px;top:${sy}px;--c:${tagColor(t)}`;
           document.body.appendChild(el2);el2.addEventListener('animationend',()=>el2.remove(),{once:true});
@@ -1382,6 +1423,12 @@ function toggleQ(idx,el,rippleX,rippleY){
   }
   if(document.getElementById('s-record').classList.contains('active'))renderRecord();
   renderMe();
+  // 체크 완료 시 스킬트리(Hero)로 포커스
+  if(wasUnchecked){
+    setTimeout(()=>{
+      document.getElementById('s-today').scrollTo({top:0,behavior:'smooth'});
+    },350);
+  }
 }
 
 function recalcLevel(){const xp=DB.stats.totalXP||0;let lv=0;for(let i=LEVELS.length-1;i>=0;i--){if(xp>=LEVELS[i].xp){lv=i;break;}}DB.stats.level=lv;}
